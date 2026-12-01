@@ -1,14 +1,14 @@
 <?php
 
 // Always provide a TRAILING SLASH (/) AFTER A PATH
-define('URL', 'http://localhost/bazy/');
+define('URL', getenv('APP_URL') ?: 'http://localhost/bazy/');
 define('LIBS', 'libs/');
 define('IMAGE_DIR', 'public/images');
 define('FILE_DIR', 'public/files');
 
 /*This is only for mysql connect in localhost*/
 /*define('DB_TYPE', 'mysql');
-define('DB_HOST', 'localhost');
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
 define('DB_NAME', 'projekt');
 define('DB_USER', 'root');
 define('DB_PASS', '');*/
@@ -16,7 +16,7 @@ define('DB_PASS', '');*/
 /*This is only for mysql / pgsql connect in server*/
 define('DB_TYPE', 'pgsql');
 //define('DB_HOST', 'pascal');
-define('DB_HOST', 'localhost');
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
 //define('DB_NAME', 'pascal');
 define('DB_NAME', 'u2mical');
 define('DB_USER', 'u2mical');

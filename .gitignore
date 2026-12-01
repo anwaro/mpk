@@ -1,0 +1,15 @@
+# NetBeans
+nbproject/private/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Lokalne nadpisania
+.env
+docker-compose.override.yml
+
+# Logi
+*.log

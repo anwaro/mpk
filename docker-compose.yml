@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: u2mical
+      POSTGRES_USER: u2mical
+      POSTGRES_PASSWORD: 2mical
+      # libpq z PHP 5.6 (Debian Stretch) nie obsługuje SCRAM - wymuszamy md5
+      POSTGRES_INITDB_ARGS: --auth-host=md5
+    command: postgres -c password_encryption=md5
+    volumes:
+      - ./database/00-roles.sql:/docker-entrypoint-initdb.d/00-roles.sql:ro
+      - ./database/dump.sql:/docker-entrypoint-initdb.d/01-dump.sql:ro
+      - ./database/demo-fixes.sql:/docker-entrypoint-initdb.d/02-demo-fixes.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U u2mical -d u2mical"]
+      interval: 2s
+      retries: 20
+
+  app:
+    build: ./docker
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      APP_URL: http://localhost:8080/bazy/
+    volumes:
+      - ./:/var/www/html/bazy
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
