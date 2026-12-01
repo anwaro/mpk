@@ -8,10 +8,10 @@ RUN sed -i 's|deb.debian.org|archive.debian.org|g; s|security.debian.org|archive
  && docker-php-ext-install pdo_pgsql \
  && a2enmod rewrite \
  && sed -ri 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \
- && echo 'RedirectMatch 302 ^/$ /bazy/' > /etc/apache2/conf-enabled/root-redirect.conf \
  && rm -rf /var/lib/apt/lists/*
 
-# Aplikacja działa pod /bazy/
+# Aplikacja działa pod /bazy/ - względne przekierowanie z / (działa za proxy HTTPS)
+RUN echo '<?php header("Location: /bazy/", true, 302);' > /var/www/html/index.php
 WORKDIR /var/www/html/bazy
 COPY . /var/www/html/bazy
 RUN rm -rf docker database nbproject Dockerfile docker-compose*.yml .git \
