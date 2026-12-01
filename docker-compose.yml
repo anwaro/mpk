@@ -11,6 +11,7 @@ services:
     volumes:
       - ./database/00-roles.sql:/docker-entrypoint-initdb.d/00-roles.sql:ro
       - ./database/dump.sql:/docker-entrypoint-initdb.d/01-dump.sql:ro
+      - ./database/03-coordinates.sql:/docker-entrypoint-initdb.d/03-coordinates.sql:ro
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U u2mical -d u2mical"]

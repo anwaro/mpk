@@ -18,5 +18,8 @@ Baza ładuje się z `database/dump.sql` przy pierwszym starcie
 
 Kod działa tylko na PHP 5.6 (obraz oparty o archiwalnego Debiana Stretch).
 
-Mapy przystanków używają OpenStreetMap (Leaflet). Przystanki w bazie nie mają
-współrzędnych (`x = y = 0`), więc mapa pokazuje Kraków bez znacznika.
+Mapy przystanków używają OpenStreetMap (Leaflet). Oryginalny dump nie ma
+współrzędnych (`x = y = 0`) - uzupełnia je `database/03-coordinates.sql`
+(dane © współtwórcy OpenStreetMap, ODbL). Historyczne nazwy przystanków są
+dopasowane do obecnych (np. Dworzec Główny → Teatr Słowackiego), a przystanki
+na zlikwidowanej trasie do Walcowni - do dzisiejszych przystanków autobusowych.
