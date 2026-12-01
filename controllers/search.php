@@ -7,13 +7,8 @@ class Search extends Controller {
     }
     
     function index() {
-        $this->view->setTitle('Szukaj połączenia');
-        
-        $this->view->addJS('search');
-        
-        $this->view->renderContent('szukaj/index');
-        $this->view->renderPage();
-        
+        // widok 'szukaj/index' nigdy nie istniał - kierujemy na wyszukiwarkę połączeń
+        $this->redirect('search/connection');
     }
     
     function connection($link = NULL) {
@@ -44,7 +39,7 @@ class Search extends Controller {
         
     }
     
-    function ajax($type){
+    function ajax($type = NULL){
         if($type == 'tramstop'){
             echo $this->model->searchTramStop();
         }

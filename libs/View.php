@@ -26,7 +26,9 @@ class View {
             
 
     function __construct() {
-        $this->components["fullurl"] = "http://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";    
+        $https = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+        $this->components["fullurl"] = ($https ? 'https' : 'http') . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";    
     }
 
     public function renderPage()

@@ -16,7 +16,7 @@ class Driver_Model extends Model {
             $name = $this->post("name");
             $surname = $this->post("surname");
             $year = intval($this->post("year"));
-            $result = $this->db->exe("SELECT dodaj_kierowce($numer, '$name', '$surname', $year)", 1)[0][0];
+            $result = $this->db->exe("SELECT dodaj_kierowce($numer, ".$this->str($name).", ".$this->str($surname).", $year)", 1)[0][0];
             
             
             if($result){
@@ -31,6 +31,7 @@ class Driver_Model extends Model {
     }
     
     public function edit($id) {
+        $id = $this->int($id);
         $status =[0, "", ['1','-','-','-','-']];
         if($this->is_post("edittramstop")){
             $numer = intval($this->post("numer"));
@@ -38,7 +39,7 @@ class Driver_Model extends Model {
             $surname = $this->post("surname");
             $year = intval($this->post("year"));
             
-            $result = $this->db->exe("SELECT edytuj_dane_kierowcy($id, $numer, '$name', '$surname', $year)", 1)[0][0];
+            $result = $this->db->exe("SELECT edytuj_dane_kierowcy($id, $numer, ".$this->str($name).", ".$this->str($surname).", $year)", 1)[0][0];
             //$result = 1;
             
             if($result){
@@ -53,6 +54,7 @@ class Driver_Model extends Model {
     }
     
     public function remove($id) {
+        $id = $this->int($id);
         $status =[0, "", ['1','','','','']];
         
         $status[2] = $this->db->exe("SELECT kierowca_info($id)", 1)[0];
@@ -79,6 +81,7 @@ class Driver_Model extends Model {
     }
     
     public function info($id) {
+        $id = $this->int($id);
         $data = [['1', '', '','', ''], ''];
         $data[0] = $this->db->exe("SELECT kierowca_info($id)", 1)[0];
         $data[1] = $this->db->exe("SELECT kierowca_linia($id)", 1)[0][0];
@@ -87,6 +90,7 @@ class Driver_Model extends Model {
     
     
     public function replace($id) {
+        $id = $this->int($id);
         if($this->is_post("replace")){
             $olddriver = intval($this->post("olddriver"));
             $newdriver = intval($this->post("newdriver"));
@@ -105,6 +109,7 @@ class Driver_Model extends Model {
     }
     
     public function getDriver($id) {
+        $id = $this->int($id);
         
         $stat = $this->db->exe("SELECT kierowca_linia($id)",1)[0][0];
         
@@ -121,6 +126,7 @@ class Driver_Model extends Model {
     }
     
     public function compl($id) {
+        $id = $this->int($id);
         return $this->db->exe("SELECT * FROM skargi WHERE kierowcy_id = $id");
     }
 }

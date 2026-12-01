@@ -12,6 +12,7 @@ class Line_Model extends Model {
     
     
     public function editroute($id) {
+        $id = $this->int($id);
         $status =[0, "", ['','','','','']];
         if($this->is_post("editlineroute")){
             $this->db->exe("DELETE FROM przystanki_na_trasie WHERE linie_id = $id");
@@ -22,15 +23,16 @@ class Line_Model extends Model {
     }
     
     public function addLineRoute($id = NULL) {
+        $id = $this->int($id);
         $status =[0, "", ['','','','','']];
         
         if($this->is_post('addlineroute')  || $this->is_post("editlineroute")){
             $add  = $this->is_post("addlineroute")?1:0;
-            $number = $this->post('linenumber');
-            $tramstop = $this->post('tramstop');
-            $time = $this->post('time');
-            $tramstopStart= $this->post('tramstopStart');
-            $tramstopStop = $this->post('tramstopStop');
+            $number = $this->int($this->post('linenumber'));
+            $tramstop = array_map('intval', (array) $this->post('tramstop'));
+            $time = (array) $this->post('time');
+            $tramstopStart= $this->int($this->post('tramstopStart'));
+            $tramstopStop = $this->int($this->post('tramstopStop'));
             
             $c = $this->db->exe("SELECT COUNT(*) FROM linie WHERE numer = $number "
                     . "AND petla_poczatkowa = $tramstopStart AND petla_koncowa = $tramstopStop")[0][0];
@@ -70,8 +72,8 @@ class Line_Model extends Model {
                         .$tramstop[$i+1].")", 1)[0][0];
 
                 if(floatval($t) == 0){
-                    $tim = explode(":", $time[$i]);
-                    $tim = intval($tim[0]) + intval($tim[1])/60;
+                    $tim = explode(":", isset($time[$i]) ? $time[$i] : '0:0');
+                    $tim = intval($tim[0]) + (isset($tim[1]) ? intval($tim[1]) : 0)/60;
                     $this->db->exe("INSERT INTO czasy_miedzy_przystankami VALUES(DEFAULT, "
                         .$tramstop[$i]. "," .$tramstop[$i+1].",". $tim . ")");
                 }
@@ -87,27 +89,32 @@ class Line_Model extends Model {
     }
     
     public function editschedule($id) {
+        $id = $this->int($id);
         if($this->is_post("editschedule")){
-            $tram =  $this->post("tramid");
-            $driver = $this->post("driverid");
-            $time = $this->post("schedule");
-            
-            
-            $this->db->exe("DELETE FROM wyjazdy WHERE linie_id = $id");
+            $tram =  (array) $this->post("tramid");
+            $driver = (array) $this->post("driverid");
+            $time = (array) $this->post("schedule");
             
             $stmt = $this->db->prepare("INSERT INTO wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina)"
                     . " VALUES (DEFAULT, $id, :val1, :val2, :val3)");
 
+            // usunięcie starego rozkładu i zapis nowego w jednej transakcji -
+            // jeśli któryś wiersz się nie zapisze, stary rozkład zostaje
             $this->db->beginTransaction();
+            $ok = $this->db->exec("DELETE FROM wyjazdy WHERE linie_id = $id") !== false;
             
-            for($i=0; $i<count($tram);$i++) {
-                $stmt->execute([
-                    ':val1' => $tram[$i],
-                    ':val2' => $driver[$i],
-                    ':val3' => "'".$time[$i]."'",
+            for($i=0; $ok && $i<count($tram);$i++) {
+                $ok = $stmt->execute([
+                    ':val1' => intval($tram[$i]),
+                    ':val2' => intval($driver[$i]),
+                    ':val3' => $time[$i],
                 ]);
             }
-            $this->db->commit();
+            if ($ok) {
+                $this->db->commit();
+            } else {
+                $this->db->rollBack();
+            }
         }
          
         
@@ -123,6 +130,7 @@ class Line_Model extends Model {
     
     
     public function remove($id) {
+        $id = $this->int($id);
         $status =[0, "", ['','','','','']];
         $info =$this->db->exe("SELECT * FROM lista_lini WHERE id = $id");
         if(empty($info)){
@@ -145,17 +153,22 @@ class Line_Model extends Model {
     }
     
     public function getTramstopInLine($id) {
+        $id = $this->int($id);
         return $this->db->exe("SELECT przystanki_na_lini($id)", 1);
     }
     
     public function info($tramLine) {
+        $tramLine = $this->int($tramLine);
         
         $data = [];
         
         $allTramStop = $this->db->exe("SELECT przystanki_na_lini($tramLine)", 1);
 
 
-        $tramstopid = $this->is_post('tramstop-number')?$this->post('tramstop-number'):$allTramStop[0][0];
+        if (empty($allTramStop)) {
+            return [];
+        }
+        $tramstopid = $this->int($this->is_post('tramstop-number')?$this->post('tramstop-number'):$allTramStop[0][0]);
 
         $allDeparture = $this->db->exe("SELECT pokaz_rozklad_na_przystanku_danej_lini($tramstopid, $tramLine)", 1);
         $lineInfo = $this->db->exe(" SELECT *  FROM lista_lini  WHERE id = $tramLine");
@@ -168,7 +181,7 @@ class Line_Model extends Model {
     }
     
     public function timeBetween() {
-        $data = json_decode($this->post('tramstop'));
+        $data = array_map('intval', (array) json_decode($this->post('tramstop')));
         
         $time = [];
         for($i=0; $i<count($data)-1;$i++){
@@ -188,6 +201,7 @@ class Line_Model extends Model {
     }
     
     public function lineInfo($id) {
+        $id = $this->int($id);
         return $this->db->exe("SELECT linia_info($id)", 1)[0];
     }
     

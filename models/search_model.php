@@ -9,7 +9,7 @@ class Search_Model extends Model {
     public function searchTramStop() {
         if ($this->is_post('name')){
             $tramStop = $this->post('name');
-            $data =$this->db->exe("SELECT szukaj_przystanku('%$tramStop%')", 1);
+            $data =$this->db->exe("SELECT szukaj_przystanku(".$this->str('%'.$tramStop.'%').")", 1);
             
             
             return json_encode($data);

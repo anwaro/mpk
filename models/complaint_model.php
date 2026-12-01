@@ -12,14 +12,15 @@ class Complaint_Model extends Model {
     
     public function addComplaint( ) {
         if($this->is_post('addcomplaint')){
-            $lineId = $this->post('lineId');
-            $tramstopstartId = $this->post('tramstopstartID');
+            $lineId = $this->int($this->post('lineId'));
+            $tramstopstartId = $this->int($this->post('tramstopstartID'));
             $timeStart = $this->post('timeStart');
             $complaint = $this->post('complaint');
             
-            $driverId = $this->db->exe("SELECT szukaj_kierowcy($lineId, $tramstopstartId, '$timeStart')", 1)[0][0];
+            $driverId = $this->db->exe("SELECT szukaj_kierowcy($lineId, $tramstopstartId, ".$this->str($timeStart).")", 1);
+            $driverId = empty($driverId) ? '0' : trim($driverId[0][0]);
             if ($driverId != '0'){                
-                $this->db->exe("SELECT dodaj_skarge($driverId, '$complaint')", 1);
+                $this->db->exe("SELECT dodaj_skarge(".$this->int($driverId).", ".$this->str($complaint).")", 1);
             return [1, "Dodano skargę "];
                 
             }
@@ -30,10 +31,11 @@ class Complaint_Model extends Model {
     }
     
     public function remove($id ) {
+        $id = $this->int($id);
         $status[] = 0;
         $status[] = '';
         $status[] = $this->db->exe("SELECT * FROM skargi WHERE id = $id")[0];
-        $status[] = $this->db->exe("SELECT kierowca_info(".$status[2][1].")",1)[0];
+        $status[] = $this->db->exe("SELECT kierowca_info(".$this->int($status[2][1]).")",1)[0];
         
         
         if($this->is_post('removecomplaint')){

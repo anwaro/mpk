@@ -7,6 +7,9 @@ class Result extends Controller {
     }
     
     function connection() {
+        if (empty($_POST)) {
+            $this->redirect('search/connection');
+        }
         $this->view->setTitle('Home');
         $this->view->addJS('result');
         
@@ -21,12 +24,21 @@ class Result extends Controller {
         $this->view->addJS('result');
         
         $this->view->data= $this->model->geLinetInfo($id);
+        if (empty($this->view->data)) {
+            if (empty($_POST) && $id === NULL) {
+                $this->redirect('search/line');
+            }
+            $this->notFound();
+        }
         $this->view->renderContent('result/line');
         $this->view->renderPage();
         
     }
     
     function tramstop() {
+        if (empty($_POST)) {
+            $this->redirect('search/tramstop');
+        }
         $this->view->setTitle('Home');
         $this->view->addJS('result');
         
@@ -39,7 +51,11 @@ class Result extends Controller {
     
     function l($id = NULL) {
         
-        $st  = $this->model->geLinetInfo($id)[0];
+        $info = $this->model->geLinetInfo($id);
+        if (empty($info)) {
+            $this->notFound();
+        }
+        $st  = $info[0];
       ?>
 <style>
             body

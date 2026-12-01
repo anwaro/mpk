@@ -9,9 +9,9 @@ class Result_Model extends Model {
     public function getConnectionInfo() {
         if ($this->is_post('connectionsearch')){
             $tramStopStart = $this->post('tramstopstart');
-            $tramStopStartId = $this->post('tramstopstartID');
+            $tramStopStartId = $this->int($this->post('tramstopstartID'));
             $tramStopStop = $this->post('tramstopstop');
-            $tramStopStopId = $this->post('tramstopstopID');
+            $tramStopStopId = $this->int($this->post('tramstopstopID'));
             
             $timeStart = $this->post('timeStart');
             
@@ -20,13 +20,13 @@ class Result_Model extends Model {
             $data = [];
             
             foreach ($linie as $lina) {
-                $lineId = $lina[0];
-                $p1Id = $lina[1];
-                $p2Id = $lina[2];
+                $lineId = $this->int($lina[0]);
+                $p1Id = $this->int($lina[1]);
+                $p2Id = $this->int($lina[2]);
                 
                 $item = $this->db->exe(
                         "SELECT pokaz_rozklad_na_przystanku_danej_lini_czas("
-                        ."$lineId ,$p1Id , $p2Id, '$timeStart')" , 1);
+                        ."$lineId ,$p1Id , $p2Id, ".$this->str($timeStart).")" , 1);
                 
                 $lineInfo = $this->db->exe("SELECT * FROM lista_lini WHERE id = $lineId");
                 
@@ -66,7 +66,7 @@ class Result_Model extends Model {
     
     public function getSchedule() {
         if ($this->is_post('tramstop')){
-            $tramStopStartId = $this->post('tramstopstartID');
+            $tramStopStartId = $this->int($this->post('tramstopstartID'));
             
             $data = [];
             
@@ -75,10 +75,13 @@ class Result_Model extends Model {
             
             
             foreach ($allTramStop as $tramStop) {
-                $schedule = $this->db->exe("SELECT pokaz_rozklad_na_przystanku(".$tramStop[0].")", 1);
+                $schedule = $this->db->exe("SELECT pokaz_rozklad_na_przystanku(".$this->int($tramStop[0]).")", 1);
+                if (empty($schedule)) {
+                    continue;
+                }
                 
                 
-                $info = $this->allInfo($schedule, $tramStop[0]);
+                $info = $this->allInfo($schedule, $this->int($tramStop[0]));
                 
                 
                 for($i=0;$i<count($info);$i++){
@@ -94,7 +97,7 @@ class Result_Model extends Model {
     public function allInfo($schedule, $tramStopStartId) {
         $data =[];
         $schedule_line = [];
-        $linia_id = $schedule[0][1];
+        $linia_id = $this->int($schedule[0][1]);
         
         for($i=0;$i<count($schedule);$i++){
             if($schedule[$i][1] == $linia_id && $i != count($schedule)-1){
@@ -105,7 +108,7 @@ class Result_Model extends Model {
                 $tramStopInfo = $this->db->exe("SELECT przystanek_info($tramStopStartId)", 1);
                 array_push($data, [ $tramStopInLine, $this->sort_by_time($schedule_line), $linie[0], $tramStopInfo[0]]);
                 $schedule_line = [];
-                $linia_id = $schedule[$i][1];
+                $linia_id = $this->int($schedule[$i][1]);
                 array_push($schedule_line, $schedule[$i]);
             }
         }
@@ -119,14 +122,18 @@ class Result_Model extends Model {
         $data = [];
         
         if ($this->is_post('tramline') || $id){
-            $tramLine = $this->is_post('line-number')?$this->post('line-number'):$id;
+            $tramLine = $this->int($this->is_post('line-number')?$this->post('line-number'):$id);
+            $lineInfo = $this->db->exe(" SELECT *  FROM lista_lini  WHERE id = $tramLine");
             $allTramStop = $this->db->exe("SELECT przystanki_na_lini($tramLine)", 1);
             
+            // nie ma takiej linii albo linia nie ma przystanków
+            if (empty($lineInfo) || empty($allTramStop)) {
+                return [];
+            }
            
-            $tramstopid = $this->is_post('tramstop-number')?$this->post('tramstop-number'):$allTramStop[0][0];
+            $tramstopid = $this->int($this->is_post('tramstop-number')?$this->post('tramstop-number'):$allTramStop[0][0]);
             
             $allDeparture = $this->db->exe("SELECT pokaz_rozklad_na_przystanku_danej_lini($tramstopid, $tramLine)", 1);
-            $lineInfo = $this->db->exe(" SELECT *  FROM lista_lini  WHERE id = $tramLine");
             
             
             array_push($data, $allTramStop, $this->sort_by_time($allDeparture), $lineInfo[0], $tramstopid);

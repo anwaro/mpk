@@ -21,7 +21,7 @@
         <script src="{%url%}public/js/jquery.js"></script>
         <script>url = "{%url%}";</script>
         {%js%}
-        <link href="http://fonts.googleapis.com/css?family=Source+Sans+Pro:200,300,400,600,700,900" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:200,300,400,600,700,900" rel="stylesheet">
         <link href="{%url%}public/css/default.css" rel="stylesheet" media="screen">
         <link href="{%url%}public/css/fonts.css" rel="stylesheet" media="screen">
         {%css%}
@@ -53,9 +53,7 @@
 
         <div id="copyright" class="container">
             <p>© All rights reserved. | Design by 
-                <a href="http://templated.co" rel="nofollow">TEMPLATED</a>
-                . | 
-                <a href="{%url%}phpinfo">PHP INFO</a></p>
+                <a href="http://templated.co" rel="nofollow">TEMPLATED</a></p>
         </div>
     </body>
 </html>

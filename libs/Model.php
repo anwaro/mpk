@@ -10,6 +10,20 @@ class Model {
     
     
     /**
+     * Liczba całkowita do wstawienia w zapytanie SQL
+     */
+    protected function int($value) {
+        return intval($value);
+    }
+
+    /**
+     * Tekst do wstawienia w zapytanie SQL - escapowany i w apostrofach ('...')
+     */
+    protected function str($value) {
+        return $this->db->quote((string) $value);
+    }
+
+    /**
      * 
      *  Zwraca element tablicy $_POST
      * 
@@ -18,7 +32,7 @@ class Model {
      */
     public function post($name) {
         $return= filter_input_array(INPUT_POST);
-        return array_key_exists($name, $return)?$return[$name]:NULL;
+        return is_array($return) && array_key_exists($name, $return)?$return[$name]:NULL;
     }
     
     

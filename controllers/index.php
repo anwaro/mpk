@@ -12,9 +12,5 @@ class Index extends Controller {
         $this->view->renderPage();
         
     }    
-   
-    function student(){
-        echo $this->model->getStudent();
-    }
     
 }

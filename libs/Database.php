@@ -120,6 +120,11 @@ class Database extends PDO
         
         
         $sth = $this->query($param);
+        if ($sth === false) {
+            $err = $this->errorInfo();
+            error_log('SQL error: ' . $err[2] . ' | query: ' . $param);
+            return [];
+        }
         $data = $sth->fetchAll($fetchMode);
                 
         

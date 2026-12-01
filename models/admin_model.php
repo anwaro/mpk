@@ -21,7 +21,8 @@ class Admin_Model extends Model {
         if($this->is_post("login")){
             $username = strtoupper ($this->post("username"));
             $userpassword =  Hash::create('sha256',$this->post("userpass"), HASH_PASSWORD_KEY);
-            $data = $this->db->exe("SELECT login('$username')", 1)[0][0];
+            $data = $this->db->exe("SELECT login(".$this->str($username).")", 1);
+            $data = empty($data) ? '' : $data[0][0];
             
             
             if(str_replace(' ', '', $data) ==''){            

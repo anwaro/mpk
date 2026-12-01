@@ -16,7 +16,7 @@ class Tramstop_Model extends Model {
             $nazwa = $this->post("nazwa");
             $x = doubleval($this->post("x"));
             $y = doubleval($this->post("y"));
-            $result = $this->db->exe("SELECT dodaj_przystanek($numer, '$nazwa', $x, $y)", 1)[0][0];
+            $result = $this->db->exe("SELECT dodaj_przystanek($numer, ".$this->str($nazwa).", $x, $y)", 1)[0][0];
             //$result = 1;
             
             
@@ -32,6 +32,7 @@ class Tramstop_Model extends Model {
     }
     
     public function edit($id) {
+        $id = $this->int($id);
         $status =[0, "", ['1','','','','']];
         if($this->is_post("edittramstop")){
             $numer = intval($this->post("numer"));
@@ -39,7 +40,7 @@ class Tramstop_Model extends Model {
             $x = doubleval($this->post("x"));
             $y = doubleval($this->post("y"));
             
-            $result = $this->db->exe("SELECT edytuj_przystanek($id, $numer, '$nazwa', $x, $y)", 1)[0][0];
+            $result = $this->db->exe("SELECT edytuj_przystanek($id, $numer, ".$this->str($nazwa).", $x, $y)", 1)[0][0];
             
             if($result){
                 $status[1]= "Zedytowano przystanek (nr: $numer, nazwa: $nazwa)";
@@ -55,6 +56,7 @@ class Tramstop_Model extends Model {
     }
     
     public function remove($id) {
+        $id = $this->int($id);
         $status =[0, "", ['','','','','']];
         $linie = '';
         $status[2] = $this->db->exe("SELECT przystanek_info($id)", 1)[0];

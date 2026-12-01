@@ -25,6 +25,7 @@ services:
     environment:
       DB_HOST: db
       APP_URL: http://localhost:8080/bazy/
+      APP_DEBUG: "1"  # błędy PHP na ekranie tylko lokalnie
     volumes:
       - ./:/var/www/html/bazy
     depends_on:
