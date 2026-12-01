@@ -1,0 +1,31 @@
+# Wersja pod Coolify: brak bind-mountów z repo, kod i dump wbudowane w obrazy.
+services:
+  db:
+    build: ./database
+    environment:
+      POSTGRES_DB: u2mical
+      POSTGRES_USER: u2mical
+      POSTGRES_PASSWORD: 2mical
+      # libpq z PHP 5.6 (Debian Stretch) nie obsługuje SCRAM - wymuszamy md5
+      POSTGRES_INITDB_ARGS: --auth-host=md5
+    command: postgres -c password_encryption=md5
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U u2mical -d u2mical"]
+      interval: 2s
+      retries: 20
+
+  app:
+    build: .
+    expose:
+      - "80"
+    environment:
+      DB_HOST: db
+      APP_URL: ${APP_URL:-http://localhost/bazy/}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
