@@ -3,7 +3,13 @@
 
 class Database extends PDO
 {
+    /**
+     * Wyniki exe() są escapowane pod HTML (ochrona przed XSS - treść skarg itp. trafia do widoków).
+     * Wyłączyć tylko dla odpowiedzi, które nie idą wprost do HTML (np. JSON wstawiany przez .text()).
+     */
+    public $escapeHtml = true;
     
+
     public function __construct($DB_TYPE, $DB_HOST, $DB_NAME, $DB_USER, $DB_PASS)
     {
         // if  use msql
@@ -129,11 +135,21 @@ class Database extends PDO
                 
         
         if($convert == 1){
-            return $this->result_array($data);
+            $data = $this->result_array($data);
         }
         else{
-            return $this->array_value_recursive($data);            
+            $data = $this->array_value_recursive($data);            
         }
+        
+        if ($this->escapeHtml) {
+            array_walk_recursive($data, function (&$value) {
+                if (is_string($value)) {
+                    $value = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+                }
+            });
+        }
+        
+        return $data;
         
     }
     /**

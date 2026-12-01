@@ -21,7 +21,7 @@ class Tramstop_Model extends Model {
             
             
             if($result){
-                return [1, "Dodano nowy przystanek (nr: $numer, nazwa: $nazwa)"];
+                return [1, "Dodano nowy przystanek (nr: $numer, nazwa: ".$this->html($nazwa).")"];
             }else{
                 return [0, "Istnieje inny przystanek o nr: $numer"];
             }
@@ -43,7 +43,7 @@ class Tramstop_Model extends Model {
             $result = $this->db->exe("SELECT edytuj_przystanek($id, $numer, ".$this->str($nazwa).", $x, $y)", 1)[0][0];
             
             if($result){
-                $status[1]= "Zedytowano przystanek (nr: $numer, nazwa: $nazwa)";
+                $status[1]= "Zedytowano przystanek (nr: $numer, nazwa: ".$this->html($nazwa).")";
             }else{
                 $status[1]= "Istnieje inny przystanek o nr: $numer";
             }

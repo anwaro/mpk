@@ -26,7 +26,7 @@ class Admin_Model extends Model {
             
             
             if(str_replace(' ', '', $data) ==''){            
-               return [0, "Nie ma  użytkowika o nicku ".$username];
+               return [0, "Nie ma  użytkowika o nicku ".$this->html($username)];
             }
             elseif($data  != $userpassword){ 
                     return [0, "Podano złe hasło"];

@@ -24,6 +24,13 @@ class Model {
     }
 
     /**
+     * Tekst od użytkownika do wstawienia w komunikat HTML
+     */
+    protected function html($value) {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    }
+
+    /**
      * 
      *  Zwraca element tablicy $_POST
      * 

@@ -20,7 +20,7 @@ class Driver_Model extends Model {
             
             
             if($result){
-                return [1, "Dodano nowego kierowce do bazy danych (nr: $numer, $name $surname)"];
+                return [1, "Dodano nowego kierowce do bazy danych (nr: $numer, ".$this->html($name)." ".$this->html($surname).")"];
             }else{
                 return [0, "Istnieje inny kirowca który posiada nr: $numer"];
             }
@@ -43,7 +43,7 @@ class Driver_Model extends Model {
             //$result = 1;
             
             if($result){
-                $status[1]="Zaktualizowano dane kierowcy (nr: $numer, $name $surname)";
+                $status[1]="Zaktualizowano dane kierowcy (nr: $numer, ".$this->html($name)." ".$this->html($surname).")";
             }else{
                $status[1]="Istnieje inny kirowca który posiada nr: $numer";
             }
