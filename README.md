@@ -17,14 +17,10 @@ Baza ładuje się z `database/dump.sql` przy pierwszym starcie
 ## Ograniczenia demo
 
 Kod działa tylko na PHP 5.6 (obraz oparty o archiwalnego Debiana Stretch).
-W dumpie brakuje funkcji, z których korzysta kod, więc nie działają:
 
-| Funkcja | Gdzie używana |
-|---|---|
-| `szukaj_polaczenia`, `pokaz_rozklad_na_przystanku_danej_lini_czas` | Szukaj połączenia |
-| `szukaj_kierowcy` | Złóż skargę |
-| `czas_przystanki` | Dodawanie/edycja trasy linii |
-| `usun_linie` | Usuwanie linii |
-| `usun_skarge` | Usuwanie skargi |
+Znane błędy w kodzie PHP (nie w bazie):
+- dodawanie/edycja trasy linii – brak spacji przed `AND` w `models/line_model.php`
+  (`numer = 99AND ...`) → błąd SQL,
+- wejście na stronę admina bez zalogowania – notice z `Auth.php` zamiast przekierowania.
 
 Mapa Google nie ładuje się (brak klucza API).

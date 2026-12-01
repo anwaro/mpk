@@ -42,7 +42,7 @@ CREATE DOMAIN dom_day AS date
 	CONSTRAINT check_dow CHECK ((((VALUE < '2011-04-01'::date) AND (btrim(to_char((VALUE)::timestamp with time zone, 'day'::text)) = 'friday'::text)) OR ((VALUE >= '2011-04-01'::date) AND (btrim(to_char((VALUE)::timestamp with time zone, 'day'::text)) = 'saturday'::text))));
 
 
-ALTER DOMAIN dom_day OWNER TO u2mical;
+ALTER DOMAIN public.dom_day OWNER TO u2mical;
 
 --
 -- Name: DOMAIN dom_day; Type: COMMENT; Schema: public; Owner: u2mical
@@ -61,7 +61,7 @@ CREATE TYPE sum_prod AS (
 );
 
 
-ALTER TYPE sum_prod OWNER TO u2mical;
+ALTER TYPE public.sum_prod OWNER TO u2mical;
 
 --
 -- Name: czas_miedzydwoma_przystankami_na_lini(integer, integer, integer); Type: FUNCTION; Schema: public; Owner: u2mical
@@ -140,6 +140,28 @@ $_$;
 ALTER FUNCTION public.czas_petla_przystanek(integer, integer) OWNER TO u2mical;
 
 --
+-- Name: czas_przystanki(integer, integer); Type: FUNCTION; Schema: public; Owner: u2mical
+--
+
+CREATE FUNCTION czas_przystanki(integer, integer) RETURNS double precision
+    LANGUAGE plpgsql
+    AS $_$
+    DECLARE 
+        czas_f float;
+        
+    BEGIN
+        SELECT czas INTO czas_f FROM czasy_miedzy_przystankami
+        WHERE przystanek_id_1 = $1 AND przystanek_id_2 = $2;
+        
+        RETURN czas_f;   
+    END;
+
+$_$;
+
+
+ALTER FUNCTION public.czas_przystanki(integer, integer) OWNER TO u2mical;
+
+--
 -- Name: dadaj_jeden(double precision); Type: FUNCTION; Schema: public; Owner: u2mical
 --
 
@@ -209,7 +231,7 @@ CREATE TABLE status (
 );
 
 
-ALTER TABLE status OWNER TO u2mical;
+ALTER TABLE public.status OWNER TO u2mical;
 
 --
 -- Name: dodaj_linie(integer, integer, integer, integer); Type: FUNCTION; Schema: public; Owner: u2mical
@@ -351,172 +373,6 @@ $_$;
 ALTER FUNCTION public.edytuj_przystanek(integer, integer, text, double precision, double precision) OWNER TO u2mical;
 
 --
--- Name: ex01(); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION ex01() RETURNS text
-    LANGUAGE plpgsql
-    AS $$
- BEGIN
- RETURN `HELLO!`;
- END;
-$$;
-
-
-ALTER FUNCTION public.ex01() OWNER TO u2mical;
-
---
--- Name: ex03(real); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION ex03(real) RETURNS real
-    LANGUAGE plpgsql
-    AS $_$
-BEGIN
- RETURN $1*$1;
-END;
-$_$;
-
-
-ALTER FUNCTION public.ex03(real) OWNER TO u2mical;
-
---
--- Name: ex05(character varying, date); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION ex05(character varying, date) RETURNS text
-    LANGUAGE plpgsql
-    AS $_$
-BEGIN
-RETURN $1||' '||$2;
-END;
-$_$;
-
-
-ALTER FUNCTION public.ex05(character varying, date) OWNER TO u2mical;
-
---
--- Name: ex07(character varying, date); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION ex07(character varying, date) RETURNS void
-    LANGUAGE plpgsql
-    AS $_$
-BEGIN
-INSERT INTO ex07t VALUES(DEFAULT,$1,$2);
-RETURN;
-END;
-$_$;
-
-
-ALTER FUNCTION public.ex07(character varying, date) OWNER TO u2mical;
-
---
--- Name: ex10(character varying, numeric); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION ex10(character varying, numeric) RETURNS integer
-    LANGUAGE plpgsql
-    AS $_$
-DECLARE
-err integer;
-BEGIN
-IF $2>=0 THEN
-INSERT INTO ex10t VALUES(DEFAULT,$1,$2);
-END IF;
-GET DIAGNOSTICS err := ROW_COUNT;
-RETURN err;
-END;
-$_$;
-
-
-ALTER FUNCTION public.ex10(character varying, numeric) OWNER TO u2mical;
-
---
--- Name: ex11(integer, integer); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION ex11(integer, integer) RETURNS SETOF integer
-    LANGUAGE plpgsql
-    AS $_$
-BEGIN
-FOR i IN $1 .. $2 LOOP
-RETURN NEXT 2^i;
-END LOOP;
-RETURN;
-END;
-$_$;
-
-
-ALTER FUNCTION public.ex11(integer, integer) OWNER TO u2mical;
-
---
--- Name: ex12(); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION ex12() RETURNS void
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-FOR i IN 1 .. 100 LOOP
-INSERT INTO integers VALUES (i);
-END LOOP;
-RETURN;
-END;
-$$;
-
-
-ALTER FUNCTION public.ex12() OWNER TO u2mical;
-
---
--- Name: ex14(); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION ex14() RETURNS SETOF real
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-arg RECORD;
-BEGIN
-FOR arg IN SELECT * FROM integers LOOP
-RETURN NEXT arg.i/10.0;
-END LOOP;
-RETURN;
-END;
-$$;
-
-
-ALTER FUNCTION public.ex14() OWNER TO u2mical;
-
---
--- Name: funt(); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION funt() RETURNS void
-    LANGUAGE plpgsql
-    AS $$
-	DECLARE
-         
-         count_item integer;
-         val RECORD;
-	BEGIN
-	    SELECT COUNT(*) INTO val FROM przystanki;
-	    count_item := val.count;
-	    
-	    FOR i IN 1 .. count_item LOOP
-	        SELECT * INTO val FROM przystanki WHERE id = i;
-	        UPDATE czasy_miedzy_przystankami SET przystanek_id_1 = val.id WHERE przystanek_id_1 = val.numer;
-	        UPDATE czasy_miedzy_przystankami SET przystanek_id_2 = val.id WHERE przystanek_id_2 = val.numer;
-	    END LOOP;
-	RETURN;
-	        
-	END;
-	$$;
-
-
-ALTER FUNCTION public.funt() OWNER TO u2mical;
-
---
 -- Name: kierowcy; Type: TABLE; Schema: public; Owner: u2mical; Tablespace: 
 --
 
@@ -529,7 +385,7 @@ CREATE TABLE kierowcy (
 );
 
 
-ALTER TABLE kierowcy OWNER TO u2mical;
+ALTER TABLE public.kierowcy OWNER TO u2mical;
 
 --
 -- Name: kierowca_info(integer); Type: FUNCTION; Schema: public; Owner: u2mical
@@ -669,7 +525,7 @@ CREATE TABLE linie (
 );
 
 
-ALTER TABLE linie OWNER TO u2mical;
+ALTER TABLE public.linie OWNER TO u2mical;
 
 --
 -- Name: linia_info(integer); Type: FUNCTION; Schema: public; Owner: u2mical
@@ -748,6 +604,38 @@ $_$;
 ALTER FUNCTION public.linia_z_dwoma_przystankami(integer, integer) OWNER TO u2mical;
 
 --
+-- Name: linie_z_dwoma_przystankami(integer, integer); Type: FUNCTION; Schema: public; Owner: u2mical
+--
+
+CREATE FUNCTION linie_z_dwoma_przystankami(integer, integer) RETURNS SETOF integer
+    LANGUAGE plpgsql
+    AS $_$
+    DECLARE 
+        przystanek1 ALIAS FOR $1;
+        przystanek2 ALIAS FOR $2;
+        numer INTEGER;
+        rec RECORD;
+        rec2 RECORD;
+        
+    BEGIN
+        FOR rec IN SELECT * FROM przystanki_na_trasie WHERE przystanki_id = przystanek1 LOOP
+            IF (SELECT COUNT(*) FROM przystanki_na_trasie 
+                WHERE przystanki_id = przystanek2 
+                    AND linie_id = rec.linie_id 
+                    AND nr_na_lini > rec.nr_na_lini) <> 0 
+            THEN
+                SELECT id INTO numer FROM linie WHERE id = rec.linie_id;
+                RETURN NEXT numer;
+            END IF;
+        END LOOP;
+        RETURN;
+    END;
+$_$;
+
+
+ALTER FUNCTION public.linie_z_dwoma_przystankami(integer, integer) OWNER TO u2mical;
+
+--
 -- Name: linie_z_przystankiem(integer); Type: FUNCTION; Schema: public; Owner: u2mical
 --
 
@@ -788,39 +676,6 @@ $_$;
 
 
 ALTER FUNCTION public.login(text) OWNER TO u2mical;
-
---
--- Name: obsluga(); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION obsluga() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-o integer;
-n integer;
-artykul record;
-BEGIN
-IF (TG_OP = 'UPDATE') THEN
-o := old.ilosc;
-n := new.ilosc;
-RAISE NOTICE 'Zmieniona liczebnosc z % na %',o,n;
-RETURN NEW;
-ELSIF (TG_OP = 'INSERT') THEN
-SELECT * INTO artykul FROM magazyn WHERE nazwa = new.nazwa;
-IF NOT FOUND THEN
-RAISE NOTICE 'Wszystko dobrze - nie ma takiego rekordu w tablicy-wstawiamy';
-RETURN NEW;
-ELSE
-RAISE NOTICE 'BLAD – Taki rekord juz istnieje !';
-RETURN NULL;
-END IF;
-END IF;
-END;
-$$;
-
-
-ALTER FUNCTION public.obsluga() OWNER TO u2mical;
 
 --
 -- Name: p_id(integer); Type: FUNCTION; Schema: public; Owner: u2mical
@@ -879,6 +734,34 @@ CREATE FUNCTION pensje() RETURNS void
 ALTER FUNCTION public.pensje() OWNER TO u2mical;
 
 --
+-- Name: pokaz_czasy_na_przystanku_danej_lini(integer, integer); Type: FUNCTION; Schema: public; Owner: u2mical
+--
+
+CREATE FUNCTION pokaz_czasy_na_przystanku_danej_lini(integer, integer) RETURNS SETOF time without time zone
+    LANGUAGE plpgsql
+    AS $_$
+    DECLARE 
+        val RECORD;
+        val2 TIME;
+        czas_do_dodania TIME;
+    BEGIN
+        SELECT  * INTO val  FROM przystanki_na_trasie WHERE przystanki_id = $2 AND linie_id = $1;
+        
+        czas_do_dodania = (SELECT czas_petla_przystanek(val.linie_id, $2));
+        
+        FOR val2 IN SELECT godzina FROM wyjazdy WHERE linie_id = val.linie_id LOOP
+            val2  =  val2  + czas_do_dodania::interval ;
+            RETURN NEXT val2 ; 
+        END LOOP;
+        
+        RETURN;       
+    END;
+$_$;
+
+
+ALTER FUNCTION public.pokaz_czasy_na_przystanku_danej_lini(integer, integer) OWNER TO u2mical;
+
+--
 -- Name: wyjazdy; Type: TABLE; Schema: public; Owner: u2mical; Tablespace: 
 --
 
@@ -891,7 +774,7 @@ CREATE TABLE wyjazdy (
 );
 
 
-ALTER TABLE wyjazdy OWNER TO u2mical;
+ALTER TABLE public.wyjazdy OWNER TO u2mical;
 
 --
 -- Name: pokaz_rozklad_na_przystanku(integer); Type: FUNCTION; Schema: public; Owner: u2mical
@@ -947,6 +830,64 @@ $_$;
 ALTER FUNCTION public.pokaz_rozklad_na_przystanku_danej_lini(integer, integer) OWNER TO u2mical;
 
 --
+-- Name: time2; Type: TABLE; Schema: public; Owner: u2mical; Tablespace: 
+--
+
+CREATE TABLE time2 (
+    x time without time zone,
+    y time without time zone
+);
+
+
+ALTER TABLE public.time2 OWNER TO u2mical;
+
+--
+-- Name: pokaz_rozklad_na_przystanku_danej_lini_czas(integer, integer, integer, time without time zone); Type: FUNCTION; Schema: public; Owner: u2mical
+--
+
+CREATE FUNCTION pokaz_rozklad_na_przystanku_danej_lini_czas(integer, integer, integer, time without time zone) RETURNS SETOF time2
+    LANGUAGE plpgsql
+    AS $_$
+    DECLARE 
+        linia_id ALIAS FOR $1;
+        przy1_id ALIAS FOR $2;
+        przy2_id ALIAS FOR $3;
+        czas_start ALIAS FOR $4;
+        
+        czas_stop TIME;
+    
+        czas1 TIME;
+        czas2 TIME;        
+        
+        ret time2;
+        val TIME;
+        
+    BEGIN
+        czas1 = (SELECT czas_petla_przystanek(linia_id, przy1_id));
+        czas2 = (SELECT czas_petla_przystanek(linia_id, przy2_id));
+        
+        czas_stop = czas_start + to_timestamp('1:0', 'HH24:MI');  
+        
+        FOR val IN SELECT  pokaz_czasy_na_przystanku_danej_lini(linia_id, przy1_id) LOOP
+        
+            IF (val::interval > czas_start AND val::interval < czas_stop AND czas_start < czas_stop) OR
+               ((val::interval > czas_start OR val::interval < czas_stop) AND czas_start > czas_stop)
+            THEN
+                ret.x = val + czas1::interval;
+                ret.y = val + czas2::interval;
+                
+                RETURN NEXT ret; 
+            END IF;
+        END LOOP;
+        
+        RETURN;       
+    END;
+$_$;
+
+
+ALTER FUNCTION public.pokaz_rozklad_na_przystanku_danej_lini_czas(integer, integer, integer, time without time zone) OWNER TO u2mical;
+
+--
 -- Name: przystanek_id_to_nr(integer); Type: FUNCTION; Schema: public; Owner: u2mical
 --
 
@@ -977,7 +918,7 @@ CREATE TABLE przystanki (
 );
 
 
-ALTER TABLE przystanki OWNER TO u2mical;
+ALTER TABLE public.przystanki OWNER TO u2mical;
 
 --
 -- Name: przystanek_info(integer); Type: FUNCTION; Schema: public; Owner: u2mical
@@ -1053,7 +994,7 @@ CREATE FUNCTION przystanki_na_lini(integer) RETURNS SETOF przystanki
         rec2 RECORD;
         
     BEGIN
-        FOR rec IN SELECT * FROM przystanki_na_trasie WHERE linie_id = linia_id ORDER BY nr_przystanku_na_lini LOOP
+        FOR rec IN SELECT * FROM przystanki_na_trasie WHERE linie_id = linia_id ORDER BY nr_na_lini LOOP
             SELECT * INTO rec2 FROM przystanki WHERE id  = rec.przystanki_id;
             RETURN NEXT rec2;
         END LOOP;
@@ -1093,38 +1034,6 @@ $_$;
 ALTER FUNCTION public.przystanki_o_takiej_samej_nazwie(integer) OWNER TO u2mical;
 
 --
--- Name: reffunc(refcursor); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION reffunc(refcursor) RETURNS refcursor
-    LANGUAGE plpgsql
-    AS $_$
- BEGIN 
-OPEN $1 FOR SELECT col FROM test; 
-RETURN $1; 
-END; 
- $_$;
-
-
-ALTER FUNCTION public.reffunc(refcursor) OWNER TO u2mical;
-
---
--- Name: reffunc1(refcursor); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION reffunc1(refcursor) RETURNS refcursor
-    LANGUAGE plpgsql
-    AS $_$
- BEGIN 
-OPEN $1 FOR SELECT col FROM test1; 
-RETURN $1; 
-END; 
- $_$;
-
-
-ALTER FUNCTION public.reffunc1(refcursor) OWNER TO u2mical;
-
---
 -- Name: reffunc3(); Type: FUNCTION; Schema: public; Owner: u2mical
 --
 
@@ -1143,15 +1052,100 @@ RETURN ref;
 ALTER FUNCTION public.reffunc3() OWNER TO u2mical;
 
 --
--- Name: sum_n_product(integer, integer); Type: FUNCTION; Schema: public; Owner: u2mical
+-- Name: szukaj_kierowcy(integer, integer, time without time zone); Type: FUNCTION; Schema: public; Owner: u2mical
 --
 
-CREATE FUNCTION sum_n_product(x integer, y integer, OUT sum integer, OUT product integer) RETURNS record
-    LANGUAGE sql
-    AS $_$SELECT $1 + $2, $1 * $2$_$;
+CREATE FUNCTION szukaj_kierowcy(integer, integer, time without time zone) RETURNS integer
+    LANGUAGE plpgsql
+    AS $_$
+    DECLARE 
+        linia_id ALIAS FOR $1;
+        przys_id ALIAS FOR $2;
+        czas_wyj ALIAS FOR $3;
+        
+        czas_start TIME;
+        czas_stop  TIME;
+        
+        czas_add TIME;
+        
+        rec RECORD;
+        
+    BEGIN
+        
+        czas_add = (SELECT czas_petla_przystanek(linia_id, przys_id));
+        czas_start = (czas_wyj - czas_add::interval) - '00:10' ;
+        czas_stop = (czas_wyj - czas_add::interval) + ' 00:10 ' ;
+        
+        FOR rec IN SELECT * FROM wyjazdy WHERE linie_id = linia_id AND godzina > czas_start AND godzina < czas_stop LOOP
+            RETURN rec.kierowcy_id;
+        END LOOP;
+        
+        RETURN 0;
+        
+    END;
+
+$_$;
 
 
-ALTER FUNCTION public.sum_n_product(x integer, y integer, OUT sum integer, OUT product integer) OWNER TO u2mical;
+ALTER FUNCTION public.szukaj_kierowcy(integer, integer, time without time zone) OWNER TO u2mical;
+
+--
+-- Name: num3; Type: TABLE; Schema: public; Owner: u2mical; Tablespace: 
+--
+
+CREATE TABLE num3 (
+    x integer,
+    y integer,
+    z integer
+);
+
+
+ALTER TABLE public.num3 OWNER TO u2mical;
+
+--
+-- Name: szukaj_polaczenia(integer, integer); Type: FUNCTION; Schema: public; Owner: u2mical
+--
+
+CREATE FUNCTION szukaj_polaczenia(integer, integer) RETURNS SETOF num3
+    LANGUAGE plpgsql
+    AS $_$
+    DECLARE 
+        przystanek1 ALIAS FOR $1;
+        przystanek2 ALIAS FOR $2;
+        przystanek1_nazwa TEXT;
+        przystanek2_nazwa TEXT;
+        
+        numer INTEGER;
+        
+        ret num3;
+        
+        rec RECORD;
+        rec2 RECORD;
+        
+    BEGIN
+        przystanek1_nazwa = (SELECT nazwa FROM przystanki WHERE id = przystanek1);
+        przystanek2_nazwa = (SELECT nazwa FROM przystanki WHERE id = przystanek2);
+    
+        FOR rec IN SELECT * FROM przystanki WHERE nazwa = przystanek1_nazwa LOOP
+            FOR rec2 IN SELECT * FROM przystanki WHERE nazwa = przystanek2_nazwa LOOP
+                IF rec.id <> rec2.id 
+                THEN
+                    FOR numer IN SELECT linie_z_dwoma_przystankami(rec.id, rec2.id) LOOP
+                        ret.x = numer;
+                        ret.y = rec.id;
+                        ret.z = rec2.id;
+                        
+                        RETURN NEXT ret;
+                    END LOOP;
+                END IF;
+            END LOOP;
+        END LOOP;
+        RETURN;
+    END;
+$_$;
+
+
+ALTER FUNCTION public.szukaj_polaczenia(integer, integer) OWNER TO u2mical;
 
 --
 -- Name: szukaj_przystanku(text); Type: FUNCTION; Schema: public; Owner: u2mical
@@ -1199,6 +1193,24 @@ $_$;
 ALTER FUNCTION public.usun_kierowce_z_bazy(integer) OWNER TO u2mical;
 
 --
+-- Name: usun_linie(integer); Type: FUNCTION; Schema: public; Owner: u2mical
+--
+
+CREATE FUNCTION usun_linie(integer) RETURNS integer
+    LANGUAGE plpgsql
+    AS $_$
+    BEGIN
+        DELETE  FROM przystanki_na_trasie WHERE linie_id = $1;
+        DELETE  FROM wyjazdy WHERE linie_id = $1;
+        DELETE  FROM linie WHERE id = $1;
+        RETURN 1;
+    END;
+$_$;
+
+
+ALTER FUNCTION public.usun_linie(integer) OWNER TO u2mical;
+
+--
 -- Name: usun_przystanek(integer); Type: FUNCTION; Schema: public; Owner: u2mical
 --
 
@@ -1223,6 +1235,45 @@ $_$;
 ALTER FUNCTION public.usun_przystanek(integer) OWNER TO u2mical;
 
 --
+-- Name: usun_skarge(integer); Type: FUNCTION; Schema: public; Owner: u2mical
+--
+
+CREATE FUNCTION usun_skarge(integer) RETURNS integer
+    LANGUAGE plpgsql
+    AS $_$
+    BEGIN
+        DELETE FROM skargi WHERE id = $1; 
+        RETURN 1;       
+    END;
+$_$;
+
+
+ALTER FUNCTION public.usun_skarge(integer) OWNER TO u2mical;
+
+--
+-- Name: usun_skargi(); Type: FUNCTION; Schema: public; Owner: u2mical
+--
+
+CREATE FUNCTION usun_skargi() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+    DECLARE
+    
+        rec INTEGER;
+        ok INTEGER;
+        
+    BEGIN
+        FOR rec IN SELECT id FROM skargi WHERE kierowcy_id = OLD.id LOOP
+            SELECT usun_skarge(rec) INTO ok;
+        END LOOP;  
+        RETURN OLD;      
+    END;
+$$;
+
+
+ALTER FUNCTION public.usun_skargi() OWNER TO u2mical;
+
+--
 -- Name: zamien_kierowcow(integer, integer); Type: FUNCTION; Schema: public; Owner: u2mical
 --
 
@@ -1242,25 +1293,6 @@ $_$;
 ALTER FUNCTION public.zamien_kierowcow(integer, integer) OWNER TO u2mical;
 
 --
--- Name: zmienne1(integer); Type: FUNCTION; Schema: public; Owner: u2mical
---
-
-CREATE FUNCTION zmienne1(integer) RETURNS double precision
-    LANGUAGE plpgsql
-    AS $_$
-DECLARE
-n integer := 1;
-my_pi CONSTANT float8 = pi();
-r ALIAS FOR $1;
-BEGIN
-RETURN my_pi * r * r;
-END;
-$_$;
-
-
-ALTER FUNCTION public.zmienne1(integer) OWNER TO u2mical;
-
---
 -- Name: admin; Type: TABLE; Schema: public; Owner: u2mical; Tablespace: 
 --
 
@@ -1271,7 +1303,7 @@ CREATE TABLE admin (
 );
 
 
-ALTER TABLE admin OWNER TO u2mical;
+ALTER TABLE public.admin OWNER TO u2mical;
 
 --
 -- Name: admin_id_seq; Type: SEQUENCE; Schema: public; Owner: u2mical
@@ -1285,7 +1317,7 @@ CREATE SEQUENCE admin_id_seq
     CACHE 1;
 
 
-ALTER TABLE admin_id_seq OWNER TO u2mical;
+ALTER TABLE public.admin_id_seq OWNER TO u2mical;
 
 --
 -- Name: admin_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: u2mical
@@ -1306,7 +1338,7 @@ CREATE TABLE czasy_miedzy_przystankami (
 );
 
 
-ALTER TABLE czasy_miedzy_przystankami OWNER TO u2mical;
+ALTER TABLE public.czasy_miedzy_przystankami OWNER TO u2mical;
 
 --
 -- Name: czasy_miedzy_przystankami_id_seq; Type: SEQUENCE; Schema: public; Owner: u2mical
@@ -1320,7 +1352,7 @@ CREATE SEQUENCE czasy_miedzy_przystankami_id_seq
     CACHE 1;
 
 
-ALTER TABLE czasy_miedzy_przystankami_id_seq OWNER TO u2mical;
+ALTER TABLE public.czasy_miedzy_przystankami_id_seq OWNER TO u2mical;
 
 --
 -- Name: czasy_miedzy_przystankami_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: u2mical
@@ -1341,7 +1373,7 @@ CREATE SEQUENCE kierowcy_id_seq
     CACHE 1;
 
 
-ALTER TABLE kierowcy_id_seq OWNER TO u2mical;
+ALTER TABLE public.kierowcy_id_seq OWNER TO u2mical;
 
 --
 -- Name: kierowcy_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: u2mical
@@ -1362,7 +1394,7 @@ CREATE SEQUENCE linie_id_seq
     CACHE 1;
 
 
-ALTER TABLE linie_id_seq OWNER TO u2mical;
+ALTER TABLE public.linie_id_seq OWNER TO u2mical;
 
 --
 -- Name: linie_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: u2mical
@@ -1383,7 +1415,7 @@ CREATE VIEW lista_lini AS
    FROM linie;
 
 
-ALTER TABLE lista_lini OWNER TO u2mical;
+ALTER TABLE public.lista_lini OWNER TO u2mical;
 
 --
 -- Name: skargi; Type: TABLE; Schema: public; Owner: u2mical; Tablespace: 
@@ -1396,7 +1428,7 @@ CREATE TABLE skargi (
 );
 
 
-ALTER TABLE skargi OWNER TO u2mical;
+ALTER TABLE public.skargi OWNER TO u2mical;
 
 --
 -- Name: lista_skarg; Type: VIEW; Schema: public; Owner: u2mical
@@ -1414,7 +1446,7 @@ CREATE VIEW lista_skarg AS
   WHERE (k.id = s.kierowcy_id);
 
 
-ALTER TABLE lista_skarg OWNER TO u2mical;
+ALTER TABLE public.lista_skarg OWNER TO u2mical;
 
 --
 -- Name: przystanki_id_seq; Type: SEQUENCE; Schema: public; Owner: u2mical
@@ -1428,7 +1460,7 @@ CREATE SEQUENCE przystanki_id_seq
     CACHE 1;
 
 
-ALTER TABLE przystanki_id_seq OWNER TO u2mical;
+ALTER TABLE public.przystanki_id_seq OWNER TO u2mical;
 
 --
 -- Name: przystanki_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: u2mical
@@ -1446,11 +1478,11 @@ CREATE TABLE przystanki_na_trasie (
     linie_id integer NOT NULL,
     przystanki_id integer NOT NULL,
     nastepny integer,
-    nr_przystanku_na_lini integer
+    nr_na_lini integer
 );
 
 
-ALTER TABLE przystanki_na_trasie OWNER TO u2mical;
+ALTER TABLE public.przystanki_na_trasie OWNER TO u2mical;
 
 --
 -- Name: przystanki_na_trasie_id_seq; Type: SEQUENCE; Schema: public; Owner: u2mical
@@ -1464,7 +1496,7 @@ CREATE SEQUENCE przystanki_na_trasie_id_seq
     CACHE 1;
 
 
-ALTER TABLE przystanki_na_trasie_id_seq OWNER TO u2mical;
+ALTER TABLE public.przystanki_na_trasie_id_seq OWNER TO u2mical;
 
 --
 -- Name: przystanki_na_trasie_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: u2mical
@@ -1485,7 +1517,7 @@ CREATE SEQUENCE seq_id
     CACHE 1;
 
 
-ALTER TABLE seq_id OWNER TO u2mical;
+ALTER TABLE public.seq_id OWNER TO u2mical;
 
 --
 -- Name: skargi_id_seq; Type: SEQUENCE; Schema: public; Owner: u2mical
@@ -1499,7 +1531,7 @@ CREATE SEQUENCE skargi_id_seq
     CACHE 1;
 
 
-ALTER TABLE skargi_id_seq OWNER TO u2mical;
+ALTER TABLE public.skargi_id_seq OWNER TO u2mical;
 
 --
 -- Name: skargi_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: u2mical
@@ -1521,7 +1553,7 @@ CREATE TABLE tramwaje (
 );
 
 
-ALTER TABLE tramwaje OWNER TO u2mical;
+ALTER TABLE public.tramwaje OWNER TO u2mical;
 
 --
 -- Name: tramwaje_id_seq; Type: SEQUENCE; Schema: public; Owner: u2mical
@@ -1535,7 +1567,7 @@ CREATE SEQUENCE tramwaje_id_seq
     CACHE 1;
 
 
-ALTER TABLE tramwaje_id_seq OWNER TO u2mical;
+ALTER TABLE public.tramwaje_id_seq OWNER TO u2mical;
 
 --
 -- Name: tramwaje_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: u2mical
@@ -1556,7 +1588,7 @@ CREATE SEQUENCE wyjazdy_id_seq
     CACHE 1;
 
 
-ALTER TABLE wyjazdy_id_seq OWNER TO u2mical;
+ALTER TABLE public.wyjazdy_id_seq OWNER TO u2mical;
 
 --
 -- Name: wyjazdy_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: u2mical
@@ -1575,7 +1607,7 @@ CREATE TABLE zajezdnia (
 );
 
 
-ALTER TABLE zajezdnia OWNER TO u2mical;
+ALTER TABLE public.zajezdnia OWNER TO u2mical;
 
 --
 -- Name: zajezdnia_id_seq; Type: SEQUENCE; Schema: public; Owner: u2mical
@@ -1589,7 +1621,7 @@ CREATE SEQUENCE zajezdnia_id_seq
     CACHE 1;
 
 
-ALTER TABLE zajezdnia_id_seq OWNER TO u2mical;
+ALTER TABLE public.zajezdnia_id_seq OWNER TO u2mical;
 
 --
 -- Name: zajezdnia_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: u2mical
@@ -1673,7 +1705,7 @@ ALTER TABLE ONLY zajezdnia ALTER COLUMN id SET DEFAULT nextval('zajezdnia_id_seq
 --
 
 COPY admin (id, login, haslo) FROM stdin;
-1	admin	2126e28ae7282a0254be3b19b7fb193829d6976c58793c1fe48d55876b14bea8
+1	ADMIN	2126e28ae7282a0254be3b19b7fb193829d6976c58793c1fe48d55876b14bea8
 \.
 
 
@@ -2402,7 +2434,6 @@ COPY kierowcy (id, numer, imie, nazwisko, rok_zatrudnienia) FROM stdin;
 300	20455	Aleksandra	Zielińska	2006
 301	20456	Tomasz	Zmyślny	1996
 302	20457	Magdalena	Żabicka	2010
-303	20458	Danuta	Żwawiak	2006
 \.
 
 
@@ -2410,7 +2441,7 @@ COPY kierowcy (id, numer, imie, nazwisko, rok_zatrudnienia) FROM stdin;
 -- Name: kierowcy_id_seq; Type: SEQUENCE SET; Schema: public; Owner: u2mical
 --
 
-SELECT pg_catalog.setval('kierowcy_id_seq', 304, true);
+SELECT pg_catalog.setval('kierowcy_id_seq', 305, true);
 
 
 --
@@ -2456,6 +2487,7 @@ COPY linie (id, numer, petla_poczatkowa, petla_koncowa, kierunek) FROM stdin;
 110	24	20	162	1
 111	50	88	162	1
 112	52	267	214	1
+124	60	136	206	1
 \.
 
 
@@ -2463,7 +2495,15 @@ COPY linie (id, numer, petla_poczatkowa, petla_koncowa, kierunek) FROM stdin;
 -- Name: linie_id_seq; Type: SEQUENCE SET; Schema: public; Owner: u2mical
 --
 
-SELECT pg_catalog.setval('linie_id_seq', 113, true);
+SELECT pg_catalog.setval('linie_id_seq', 124, true);
+
+
+--
+-- Data for Name: num3; Type: TABLE DATA; Schema: public; Owner: u2mical
+--
+
+COPY num3 (x, y, z) FROM stdin;
+\.
 
 
 --
@@ -2629,7 +2669,6 @@ COPY przystanki (id, numer, nazwa, x, y) FROM stdin;
 156	45302	Park Jordana NŻ	0	0
 157	34601	Reymana NŻ	0	0
 158	55601	Korona	0	0
-159	11001	Agencja Kraków Wschód	0	0
 160	74301	Borek Fałęcki I	0	0
 161	38101	Dworzec Towarowy	0	0
 162	58401	Kurdwanów	0	0
@@ -2797,6 +2836,7 @@ COPY przystanki (id, numer, nazwa, x, y) FROM stdin;
 324	21501	Brama nr 5	0	0
 325	21502	Brama nr 5	0	0
 326	67002	Kuklińskiego	0	0
+159	11001	Agencja Kraków Wschód          	0	0
 \.
 
 
@@ -2804,14 +2844,14 @@ COPY przystanki (id, numer, nazwa, x, y) FROM stdin;
 -- Name: przystanki_id_seq; Type: SEQUENCE SET; Schema: public; Owner: u2mical
 --
 
-SELECT pg_catalog.setval('przystanki_id_seq', 328, true);
+SELECT pg_catalog.setval('przystanki_id_seq', 329, true);
 
 
 --
 -- Data for Name: przystanki_na_trasie; Type: TABLE DATA; Schema: public; Owner: u2mical
 --
 
-COPY przystanki_na_trasie (id, linie_id, przystanki_id, nastepny, nr_przystanku_na_lini) FROM stdin;
+COPY przystanki_na_trasie (id, linie_id, przystanki_id, nastepny, nr_na_lini) FROM stdin;
 1977	75	136	78	0
 1978	75	78	11	1
 1979	75	11	270	2
@@ -3800,6 +3840,10 @@ COPY przystanki_na_trasie (id, linie_id, przystanki_id, nastepny, nr_przystanku_
 2962	112	37	12	31
 2963	112	12	254	32
 2964	112	254	214	33
+3028	124	136	78	0
+3029	124	78	11	1
+3030	124	11	270	2
+3031	124	270	206	3
 \.
 
 
@@ -3807,7 +3851,7 @@ COPY przystanki_na_trasie (id, linie_id, przystanki_id, nastepny, nr_przystanku_
 -- Name: przystanki_na_trasie_id_seq; Type: SEQUENCE SET; Schema: public; Owner: u2mical
 --
 
-SELECT pg_catalog.setval('przystanki_na_trasie_id_seq', 2964, true);
+SELECT pg_catalog.setval('przystanki_na_trasie_id_seq', 3031, true);
 
 
 --
@@ -3822,8 +3866,7 @@ SELECT pg_catalog.setval('seq_id', 10, false);
 --
 
 COPY skargi (id, kierowcy_id, tresc) FROM stdin;
-3	303	bla bla
-4	120	nie podjechał do przystanku
+5	108	Nie podjechał na przystanek
 \.
 
 
@@ -3831,7 +3874,7 @@ COPY skargi (id, kierowcy_id, tresc) FROM stdin;
 -- Name: skargi_id_seq; Type: SEQUENCE SET; Schema: public; Owner: u2mical
 --
 
-SELECT pg_catalog.setval('skargi_id_seq', 4, true);
+SELECT pg_catalog.setval('skargi_id_seq', 5, true);
 
 
 --
@@ -3839,6 +3882,14 @@ SELECT pg_catalog.setval('skargi_id_seq', 4, true);
 --
 
 COPY status (status, komunikat) FROM stdin;
+\.
+
+
+--
+-- Data for Name: time2; Type: TABLE DATA; Schema: public; Owner: u2mical
+--
+
+COPY time2 (x, y) FROM stdin;
 \.
 
 
@@ -4685,106 +4736,77 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 2282	97	119	119	21:56:00
 2283	97	124	124	22:19:00
 2284	97	122	122	22:46:00
-2285	79	21	21	04:43:00
 2286	79	22	22	05:13:00
 2287	79	24	24	05:43:00
 2288	79	23	23	06:13:00
-2289	79	21	21	06:43:00
 2290	79	22	22	07:13:00
 2291	79	24	24	07:43:00
 2292	79	23	23	08:13:00
-2293	79	21	21	08:38:00
-2294	79	20	20	08:58:00
 2295	79	22	22	09:18:00
 2296	79	24	24	09:38:00
 2297	79	23	23	09:58:00
-2298	79	21	21	10:18:00
-2299	79	20	20	10:38:00
 2300	79	22	22	10:58:00
 2301	79	24	24	11:18:00
 2302	79	23	23	11:38:00
-2303	79	21	21	11:58:00
-2304	79	20	20	12:18:00
 2305	79	22	22	12:38:00
 2306	79	24	24	12:58:00
 2307	79	23	23	13:18:00
-2308	79	21	21	13:38:00
-2309	79	20	20	13:58:00
 2310	79	22	22	14:18:00
 2311	79	24	24	14:38:00
 2312	79	23	23	14:58:00
-2313	79	21	21	15:18:00
-2314	79	20	20	15:38:00
 2315	79	22	22	15:58:00
 2316	79	24	24	16:18:00
 2317	79	23	23	16:38:00
-2318	79	21	21	16:58:00
-2319	79	20	20	17:18:00
 2320	79	22	22	17:38:00
 2321	79	24	24	17:58:00
 2322	79	23	23	18:18:00
-2323	79	21	21	18:38:00
-2324	79	20	20	18:58:00
 2325	79	22	22	19:18:00
 2326	79	24	24	19:39:00
 2327	79	23	23	19:59:00
-2328	79	21	21	20:19:00
-2329	79	20	20	20:39:00
 2330	79	22	22	20:59:00
 2331	79	24	24	21:19:00
 2332	79	23	23	21:38:00
-2333	79	21	21	21:58:00
-2334	79	20	20	22:26:00
 2335	98	23	23	05:16:00
-2336	98	21	21	05:46:00
 2337	98	22	22	06:16:00
 2338	98	24	24	06:46:00
 2339	98	23	23	07:16:00
-2340	98	21	21	07:47:00
 2341	98	22	22	08:18:00
 2342	98	24	24	08:47:00
 2343	98	23	23	09:07:00
-2344	98	21	21	09:30:00
-2345	98	20	20	09:50:00
 2346	98	22	22	10:10:00
 2347	98	24	24	10:30:00
 2348	98	23	23	10:50:00
-2349	98	21	21	11:10:00
-2350	98	20	20	11:30:00
+2294	79	20	217	08:58:00
+2299	79	20	217	10:38:00
+2304	79	20	217	12:18:00
+2309	79	20	217	13:58:00
+2314	79	20	217	15:38:00
+2319	79	20	217	17:18:00
+2324	79	20	217	18:58:00
+2329	79	20	217	20:39:00
+2334	79	20	217	22:26:00
+2345	98	20	217	09:50:00
 2351	98	22	22	11:50:00
 2352	98	24	24	12:10:00
 2353	98	23	23	12:30:00
-2354	98	21	21	12:50:00
-2355	98	20	20	13:10:00
 2356	98	22	22	13:30:00
 2357	98	24	24	13:50:00
 2358	98	23	23	14:10:00
-2359	98	21	21	14:30:00
-2360	98	20	20	14:50:00
 2361	98	22	22	15:10:00
 2362	98	24	24	15:30:00
 2363	98	23	23	15:50:00
-2364	98	21	21	16:10:00
-2365	98	20	20	16:30:00
 2366	98	22	22	16:50:00
 2367	98	24	24	17:10:00
 2368	98	23	23	17:30:00
-2369	98	21	21	17:50:00
-2370	98	20	20	18:10:00
 2371	98	22	22	18:30:00
 2372	98	24	24	18:50:00
 2373	98	23	23	19:10:00
-2374	98	21	21	19:30:00
-2375	98	20	20	19:50:00
 2376	98	22	22	20:07:00
 2377	98	24	24	20:27:00
 2378	98	23	23	20:48:00
-2379	98	21	21	21:08:00
-2380	98	20	20	21:28:00
 2381	98	22	22	21:48:00
 2382	98	24	24	22:08:00
 2383	98	23	23	22:31:00
-2384	98	21	21	22:51:00
 2385	80	37	37	04:43:00
 2386	80	34	34	05:06:00
 2387	80	35	35	05:36:00
@@ -4906,6 +4928,12 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 2503	81	101	101	11:20:00
 2504	81	19	19	11:40:00
 2505	81	18	18	12:00:00
+2350	98	20	217	11:30:00
+2355	98	20	217	13:10:00
+2360	98	20	217	14:50:00
+2365	98	20	217	16:30:00
+2370	98	20	217	18:10:00
+2375	98	20	217	19:50:00
 2506	81	95	95	12:20:00
 2507	81	97	97	12:40:00
 2508	81	100	100	13:00:00
@@ -5921,7 +5949,6 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3542	92	87	87	08:20:00
 3543	92	85	85	08:40:00
 3544	92	86	86	08:50:00
-3545	92	83	83	09:00:00
 3546	92	84	84	09:10:00
 3547	92	91	91	09:20:00
 3548	92	94	94	09:30:00
@@ -5931,7 +5958,6 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3552	92	88	88	10:10:00
 3553	92	85	85	10:20:00
 3554	92	86	86	10:30:00
-3555	92	83	83	10:40:00
 3556	92	84	84	10:50:00
 3557	92	91	91	11:00:00
 3558	92	94	94	11:10:00
@@ -5941,7 +5967,6 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3562	92	88	88	11:50:00
 3563	92	85	85	12:00:00
 3564	92	86	86	12:10:00
-3565	92	83	83	12:20:00
 3566	92	84	84	12:30:00
 3567	92	91	91	12:40:00
 3568	92	94	94	12:50:00
@@ -5951,7 +5976,6 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3572	92	88	88	13:30:00
 3573	92	85	85	13:40:00
 3574	92	86	86	13:50:00
-3575	92	83	83	14:00:00
 3576	92	84	84	14:10:00
 3577	92	91	91	14:20:00
 3578	92	94	94	14:30:00
@@ -5961,7 +5985,6 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3582	92	88	88	15:10:00
 3583	92	85	85	15:20:00
 3584	92	86	86	15:30:00
-3585	92	83	83	15:40:00
 3586	92	84	84	15:50:00
 3587	92	91	91	16:00:00
 3588	92	94	94	16:10:00
@@ -5983,7 +6006,6 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3604	111	88	88	09:25:00
 3605	111	85	85	09:35:00
 3606	111	86	86	09:45:00
-3607	111	83	83	09:55:00
 3608	111	84	84	10:05:00
 3609	111	91	91	10:15:00
 3610	111	94	94	10:25:00
@@ -5993,7 +6015,6 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3614	111	88	88	11:05:00
 3615	111	85	85	11:15:00
 3616	111	86	86	11:25:00
-3617	111	83	83	11:35:00
 3618	111	84	84	11:45:00
 3619	111	91	91	11:55:00
 3620	111	94	94	12:05:00
@@ -6003,7 +6024,6 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3624	111	88	88	12:45:00
 3625	111	85	85	12:55:00
 3626	111	86	86	13:05:00
-3627	111	83	83	13:15:00
 3628	111	84	84	13:25:00
 3629	111	91	91	13:35:00
 3630	111	94	94	13:45:00
@@ -6013,7 +6033,6 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3634	111	88	88	14:25:00
 3635	111	85	85	14:35:00
 3636	111	86	86	14:45:00
-3637	111	83	83	14:55:00
 3638	111	84	84	15:05:00
 3639	111	91	91	15:15:00
 3640	111	94	94	15:25:00
@@ -6023,7 +6042,6 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3644	111	88	88	16:05:00
 3645	111	85	85	16:15:00
 3646	111	86	86	16:25:00
-3647	111	83	83	16:35:00
 3648	111	84	84	16:45:00
 3649	111	91	91	16:55:00
 3650	111	94	94	17:05:00
@@ -6131,30 +6149,74 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 3752	112	73	73	22:00:00
 3753	112	41	41	22:33:00
 3754	112	75	75	23:03:00
-3162	88	1	1	15:55:00
-3167	88	1	1	17:35:00
-3172	88	1	1	19:15:00
-3176	88	1	1	20:35:00
-3180	88	1	1	21:55:00
-3182	107	1	1	04:55:00
-3185	107	1	1	06:25:00
-3189	107	1	1	08:16:00
-3193	107	1	1	09:37:00
-3197	107	1	1	10:57:00
-3202	107	1	1	12:37:00
-3206	107	1	1	13:57:00
-3210	107	1	1	15:17:00
-3215	107	1	1	16:57:00
-3220	107	1	1	18:37:00
-3224	107	1	1	19:57:00
-3228	107	1	1	21:17:00
-3134	88	1	1	05:43:00
-3137	88	1	1	07:13:00
-3141	88	1	1	08:56:00
-3145	88	1	1	10:16:00
-3149	88	1	1	11:36:00
-3154	88	1	1	13:16:00
-3158	88	1	1	14:36:00
+3162	88	1	138	15:55:00
+3167	88	1	138	17:35:00
+3172	88	1	138	19:15:00
+3176	88	1	138	20:35:00
+3180	88	1	138	21:55:00
+3182	107	1	138	04:55:00
+3185	107	1	138	06:25:00
+3637	111	83	1	14:55:00
+3647	111	83	1	16:35:00
+3189	107	1	138	08:16:00
+3193	107	1	138	09:37:00
+3197	107	1	138	10:57:00
+3202	107	1	138	12:37:00
+3206	107	1	138	13:57:00
+3210	107	1	138	15:17:00
+3215	107	1	138	16:57:00
+3220	107	1	138	18:37:00
+3224	107	1	138	19:57:00
+3228	107	1	138	21:17:00
+3134	88	1	138	05:43:00
+3137	88	1	138	07:13:00
+3141	88	1	138	08:56:00
+3145	88	1	138	10:16:00
+3149	88	1	138	11:36:00
+3154	88	1	138	13:16:00
+3158	88	1	138	14:36:00
+2285	79	21	155	04:43:00
+2289	79	21	155	06:43:00
+2293	79	21	155	08:38:00
+2298	79	21	155	10:18:00
+2303	79	21	155	11:58:00
+2308	79	21	155	13:38:00
+2313	79	21	155	15:18:00
+2318	79	21	155	16:58:00
+2323	79	21	155	18:38:00
+2328	79	21	155	20:19:00
+2333	79	21	155	21:58:00
+2336	98	21	155	05:46:00
+2340	98	21	155	07:47:00
+2344	98	21	155	09:30:00
+2349	98	21	155	11:10:00
+2354	98	21	155	12:50:00
+2359	98	21	155	14:30:00
+2364	98	21	155	16:10:00
+2369	98	21	155	17:50:00
+2374	98	21	155	19:30:00
+2379	98	21	155	21:08:00
+2384	98	21	155	22:51:00
+2380	98	20	217	21:28:00
+3545	92	83	1	09:00:00
+3555	92	83	1	10:40:00
+3565	92	83	1	12:20:00
+3575	92	83	1	14:00:00
+3585	92	83	1	15:40:00
+3607	111	83	1	09:55:00
+3617	111	83	1	11:35:00
+3627	111	83	1	13:15:00
+3769	124	409	293	04:55:00
+3770	124	416	302	05:20:00
+3771	124	415	301	05:40:00
+3772	124	413	300	06:02:00
+3773	124	409	293	07:20:00
+3774	124	409	293	07:30:00
+3775	124	409	293	08:52:00
+3776	124	409	293	09:44:00
+3777	124	409	293	10:11:00
+3778	124	1	1	19:19:00
+3779	124	1	1	19:56:00
 \.
 
 
@@ -6162,7 +6224,7 @@ COPY wyjazdy (id, linie_id, tramwaje_id, kierowcy_id, godzina) FROM stdin;
 -- Name: wyjazdy_id_seq; Type: SEQUENCE SET; Schema: public; Owner: u2mical
 --
 
-SELECT pg_catalog.setval('wyjazdy_id_seq', 3754, true);
+SELECT pg_catalog.setval('wyjazdy_id_seq', 3779, true);
 
 
 --
@@ -6358,6 +6420,13 @@ CREATE INDEX wyjazdy_linie_fk ON wyjazdy USING btree (linie_id);
 --
 
 CREATE INDEX wyjazdy_tramwaje_fk ON wyjazdy USING btree (tramwaje_id);
+
+
+--
+-- Name: usun_skargi_kierowcy; Type: TRIGGER; Schema: public; Owner: u2mical
+--
+
+CREATE TRIGGER usun_skargi_kierowcy BEFORE DELETE ON kierowcy FOR EACH ROW EXECUTE PROCEDURE usun_skargi();
 
 
 --
