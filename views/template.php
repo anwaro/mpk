@@ -18,12 +18,12 @@
 
 
 
-        <script src="{%url%}public/js/jquery.js"></script>
+        <script src="{%url%}public/js/jquery.js?v={%v%}"></script>
         <script>url = "{%url%}";</script>
         {%js%}
         <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:200,300,400,600,700,900" rel="stylesheet">
-        <link href="{%url%}public/css/default.css" rel="stylesheet" media="screen">
-        <link href="{%url%}public/css/fonts.css" rel="stylesheet" media="screen">
+        <link href="{%url%}public/css/default.css?v={%v%}" rel="stylesheet" media="screen">
+        <link href="{%url%}public/css/fonts.css?v={%v%}" rel="stylesheet" media="screen">
         {%css%}
     </head>
     <body>

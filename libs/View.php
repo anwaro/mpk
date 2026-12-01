@@ -13,7 +13,8 @@ class View {
         "fullurl"=> "",
         "image" => "public/images/stat/logo256.jpg",
         "descr" => "komunikacja",
-        "menu" => ''
+        "menu" => '',
+        "v" => ''
     );
     
     public function __set($name, $value) {
@@ -26,9 +27,22 @@ class View {
             
 
     function __construct() {
+        $this->components["v"] = self::assetVersion();
         $https = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
         $this->components["fullurl"] = ($https ? 'https' : 'http') . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";    
+    }
+
+    /**
+     * Wersja plików CSS/JS do adresów (?v=...) - zmienia się przy każdym wdrożeniu,
+     * więc przeglądarka i Cloudflare pobierają nowe pliki zamiast trzymać stare w cache.
+     */
+    public static function assetVersion() {
+        $mtime = 0;
+        foreach (array_merge((array) glob('public/css/*.css'), (array) glob('public/js/*.js')) as $file) {
+            $mtime = max($mtime, (int) @filemtime($file));
+        }
+        return (string) $mtime;
     }
 
     public function renderPage()
@@ -48,15 +62,15 @@ class View {
         }else{
             $this->components["menu"] = str_replace("{%url%}", URL,implode('', file("views/menu.user.php")));            
         }
-        $this->components["content"] = str_replace("{%url%}", URL, $buffer);
+        $this->components["content"] = str_replace(array("{%url%}", "{%v%}"), array(URL, $this->components["v"]), $buffer);
     }
     
     public function addJs($name) {
-        $this->components["js"].= "<script src='".URL."public/js/".str_replace(" ", "",$name).".js'></script> \n\t\t";
+        $this->components["js"].= "<script src='".URL."public/js/".str_replace(" ", "",$name).".js?v=".$this->components["v"]."'></script> \n\t\t";
     }
     
     public function addCss($name) {        
-        $this->components["css"].= '<link rel="stylesheet"  href="'.URL.'public/css/'.str_replace(" ", "",$name).'.css" >' ."\n\t\t";
+        $this->components["css"].= '<link rel="stylesheet"  href="'.URL.'public/css/'.str_replace(" ", "",$name).'.css?v='.$this->components["v"].'" >' ."\n\t\t";
     }
     
     public function addMataData($key, $value){
