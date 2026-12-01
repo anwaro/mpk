@@ -85,24 +85,7 @@ foreach ($this->schedule as $data) {
 }
 ?>
 
-<script>
-    function initMaps(){   
-        for(var i in alltramstrop){
-           var wspolrzedne = new google.maps.LatLng(alltramstrop[i][1], alltramstrop[i][2]); 
-           var opcjeMapy = {
-                zoom: 17,
-                center: wspolrzedne,
-                mapTypeId: google.maps.MapTypeId.SATELLITE
-            };
-            var mapa = new google.maps.Map(document.getElementById(alltramstrop[i][0]), opcjeMapy); 
-            
-            var opcjeMarkera ={
-                    position: wspolrzedne,
-                    map: mapa,
-                    title: "przystanek"
-            };
-            var marker = new google.maps.Marker(opcjeMarkera);
-        }
-    }   
-</script> 
-<script onload="initMaps()" src="http://maps.google.com/maps/api/js" type="text/javascript"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="{%url%}public/js/map.js"></script>
+<script>initMaps();</script>

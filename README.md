@@ -18,9 +18,5 @@ Baza ładuje się z `database/dump.sql` przy pierwszym starcie
 
 Kod działa tylko na PHP 5.6 (obraz oparty o archiwalnego Debiana Stretch).
 
-Znane błędy w kodzie PHP (nie w bazie):
-- dodawanie/edycja trasy linii – brak spacji przed `AND` w `models/line_model.php`
-  (`numer = 99AND ...`) → błąd SQL,
-- wejście na stronę admina bez zalogowania – notice z `Auth.php` zamiast przekierowania.
-
-Mapa Google nie ładuje się (brak klucza API).
+Mapy przystanków używają OpenStreetMap (Leaflet). Przystanki w bazie nie mają
+współrzędnych (`x = y = 0`), więc mapa pokazuje Kraków bez znacznika.

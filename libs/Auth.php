@@ -7,8 +7,7 @@ class Auth
     
     public static function handleLogin()
     {
-        $logged = $_SESSION['login'];
-        if ($logged == false) {
+        if (!self::isLogin()) {
             session_destroy();
             header('location: '. URL .'admin/login');
             exit;

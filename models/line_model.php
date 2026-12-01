@@ -32,7 +32,7 @@ class Line_Model extends Model {
             $tramstopStart= $this->post('tramstopStart');
             $tramstopStop = $this->post('tramstopStop');
             
-            $c = $this->db->exe("SELECT COUNT(*) FROM linie WHERE numer = $number"
+            $c = $this->db->exe("SELECT COUNT(*) FROM linie WHERE numer = $number "
                     . "AND petla_poczatkowa = $tramstopStart AND petla_koncowa = $tramstopStop")[0][0];
             
             
@@ -41,7 +41,7 @@ class Line_Model extends Model {
                 return $status;
             }
             
-            $count = $this->db->exe("SELECT kierunek FROM linie WHERE numer = $number"
+            $count = $this->db->exe("SELECT kierunek FROM linie WHERE numer = $number "
                 . "AND petla_poczatkowa = $tramstopStop AND petla_koncowa =$tramstopStart ");
             $kierunek = 1;
             if(!empty($count)){
@@ -73,7 +73,7 @@ class Line_Model extends Model {
                     $tim = explode(":", $time[$i]);
                     $tim = intval($tim[0]) + intval($tim[1])/60;
                     $this->db->exe("INSERT INTO czasy_miedzy_przystankami VALUES(DEFAULT, "
-                        .$tramstop[$i]. "," .$tramstop[$i+1].",". $tim);
+                        .$tramstop[$i]. "," .$tramstop[$i+1].",". $tim . ")");
                 }
             }
             
