@@ -23,8 +23,10 @@ class Result extends Controller {
         $this->view->setTitle('Home');
         $this->view->addJS('result');
         
-        $this->view->data= $this->model->geLinetInfo($id);
-        if (empty($this->view->data)) {
+        // lokalna zmienna: empty() na magicznej właściwości View zawsze zwraca true (brak __isset)
+        $data = $this->model->geLinetInfo($id);
+        $this->view->data = $data;
+        if (empty($data)) {
             if (empty($_POST) && $id === NULL) {
                 $this->redirect('search/line');
             }
